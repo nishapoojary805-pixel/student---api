@@ -38,7 +38,21 @@ app.use('/api/marks', require('./routes/marksRoutes'));
 const PORT = process.env.PORT || 5000;
 
 // MongoDB connection
-mongoose.connect(process.env.MONGO_URI)
+const mongoUri = process.env.MONGO_URI;
+
+console.log("MONGO_URI exists:", !!mongoUri);
+console.log("MONGO_URI starts correctly:",
+    mongoUri?.startsWith("mongodb://") ||
+    mongoUri?.startsWith("mongodb+srv://")
+);
+
+if (!mongoUri) {
+    console.error("MONGO_URI is missing!");
+    process.exit(1);
+}
+
+mongoose.connect(mongoUri)
+
     .then(() => {
         console.log('MongoDB Connected Successfully');
 
