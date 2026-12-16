@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>PriorityPro Aurora</title>
+<meta name="claude:search" content="A student task planner that ranks assignments by priority score, shows a priority matrix, runs a focus timer and gives study support tips, on a dark animated northern-lights background. Also a to-do list or study planner.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: header, stats, "do this next" banner, tabbed views; aurora sky behind */
+:root{color-scheme:dark;--bg:#07111f;--panel:rgba(14,30,48,.78);--line:#24425a;--fg:#eaf6f4;--mute:#9db5bf;--accent:#5eead4;--violet:#a78bfa;--hot:#ff8f8f;--warm:#ffd166}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;width:90vmax;height:36vmax;border-radius:50%;filter:blur(70px);opacity:.34;animation:drift 18s ease-in-out infinite alternate}
+.sky i:nth-child(1){background:#14b8a6;top:-14vmax;left:-25vmax}
+.sky i:nth-child(2){background:#7c3aed;top:4vmax;right:-35vmax;animation-delay:-7s}
+.sky i:nth-child(3){background:#0ea5e9;bottom:-22vmax;left:5vmax;animation-delay:-12s}
+.sky b{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.4px),radial-gradient(#bfe 1px,transparent 1.2px);background-size:137px 149px,89px 97px;background-position:0 0,40px 60px;opacity:.28}
+@keyframes drift{to{transform:translate(12vw,6vh) rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.sky i{animation:none}}
+main{position:relative;max-width:860px;margin:auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;margin:0;line-height:1.2}h1{font-size:2.1rem}h2{font-size:1.15rem}h3{font-size:1rem}
+p{margin:0}.mute{color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats b{display:block;font:700 1.6rem 'Space Grotesk',sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,input,select{font:inherit;color:var(--fg);background:#0b1b2d;border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:0}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button.on,button.go{background:var(--accent);color:#04201c;border-color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:.82rem;color:var(--mute)}
+form button{align-self:end}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+li div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.score{font-weight:700;width:2.6em;font-variant-numeric:tabular-nums}
+.hi{color:var(--hot)}.mid{color:var(--warm)}.lo{color:var(--accent)}
+.done div{text-decoration:line-through;opacity:.55}
+.matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+#clock{font:700 4.5rem 'Space Grotesk',sans-serif;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.stack{display:grid;gap:12px}
+#auth{max-width:380px;width:100%;justify-self:center;box-sizing:border-box}
+#auth form{grid-template-columns:1fr}
+#app{display:grid;gap:16px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+body.sunset .sky i:nth-child(1){background:#f97316}body.sunset .sky i:nth-child(2){background:#db2777}body.sunset .sky i:nth-child(3){background:#eab308}
+body.ocean .sky i:nth-child(1){background:#2563eb}body.ocean .sky i:nth-child(2){background:#06b6d4}body.ocean .sky i:nth-child(3){background:#1d4ed8}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<div class="sky"><i></i><i></i><i></i><b></b></div>
+<main>
+<header class="top"><div><h1>PriorityPro Aurora</h1><p class="mute">Know what to study first, then focus on it.</p></div><div class="row"><label>Background<select id="bg"><option value="">Aurora</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option></select></label><button id="out" hidden>Log out</button></div></header>
+<section id="auth" class="card stack">
+<div class="row"><button type="button" id="tLog" class="on">Log in</button><button type="button" id="tReg">Register</button></div>
+<h2 id="aTitle">Log in</h2>
+<form id="af">
+<label id="nameRow" hidden>Your name<input id="uname" autocomplete="name"></label>
+<label>Username<input id="user" required autocomplete="username"></label>
+<label>Password (6 or more characters)<input id="pass" type="password" required minlength="6" autocomplete="current-password"></label>
+<button class="go" id="aGo">Log in</button>
+</form>
+<p id="msg" role="alert" class="hi"></p>
+<p class="mute">Accounts are saved only in this browser and are not secure online accounts. Don't use a password you use anywhere else.</p>
+</section>
+<div id="app" hidden>
+<section class="stats">
+<div class="card"><b id="sOpen">0</b>open tasks</div>
+<div class="card"><b id="sWeek">0h</b>due in 7 days</div>
+<div class="card"><b id="sDone">0%</b>completed</div>
+<div class="card"><b id="sFocus">0</b>focus minutes today</div>
+</section>
+<section class="card" id="next" aria-live="polite"></section>
+<nav id="tabs"><button data-v="tasks" class="on">Tasks</button><button data-v="matrix">Priority matrix</button><button data-v="focus">Focus timer</button><button data-v="exams">Exams</button><button data-v="help">Student support</button></nav>
+<section id="tasks" class="stack">
+<form id="f" class="card">
+<label>Task<input id="name" required placeholder="Physics lab report"></label>
+<label>Subject<input id="subj" required placeholder="Physics"></label>
+<label>Due date<input id="due" type="date" required></label>
+<label>Hours needed<input id="hrs" type="number" min="0.5" step="0.5" value="2" required></label>
+<label>Importance<select id="imp"><option value="3">High</option><option value="2" selected>Medium</option><option value="1">Low</option></select></label>
+<button class="go">Add task</button>
+</form>
+<div class="card stack"><input id="find" type="search" aria-label="Search tasks" placeholder="Search by task or subject"><ul id="list"></ul></div>
+</section>
+<section id="matrix" class="matrix" hidden></section>
+<section id="focus" class="card stack" hidden>
+<p id="ftask" class="mute" style="text-align:center"></p>
+<div id="clock">25:00</div>
+<div class="row"><button class="go" id="start">Start</button><button id="reset">Reset</button></div>
+<div class="row"><button data-m="25" class="on">25 min focus</button><button data-m="50">50 min deep work</button><button data-m="5">5 min break</button></div>
+</section>
+<section id="exams" class="stack" hidden>
+<form id="ef" class="card"><label>Exam<input id="ename" required placeholder="Chemistry midterm"></label><label>Date<input id="edate" type="date" required></label><button class="go">Add exam</button></form>
+<div class="card"><ul id="elist"></ul></div>
+</section>
+<section id="help" class="stack" hidden>
+<div class="card stack"><h2>How are you feeling about your work?</h2><div class="row" id="moods"><button>Overwhelmed</button><button>Stuck</button><button>Tired</button><button>Ready</button></div><p id="advice">Pick one to get a next step.</p></div>
+<div class="card"><h3>How the score works</h3><p class="mute">The closer the deadline, the more important the task and the more hours it needs, the higher the score (out of 100). If stress is affecting your sleep or health, talk to a teacher, a counsellor or someone you trust.</p></div>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),USERS='ppa-users';let KEY='';
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+const fresh=()=>({tasks:[
+{id:1,name:'Example: Maths problem set',subj:'Maths',due:day(1),hrs:2,imp:3},
+{id:2,name:'Example: History essay draft',subj:'History',due:day(5),hrs:5,imp:2},
+{id:3,name:'Example: Read chapter 4',subj:'Biology',due:day(12),hrs:1,imp:1}],focus:{}});
+let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const left=t=>Math.round((new Date(t.due)-new Date(day(0)))/864e5);
+const score=t=>Math.round((left(t)<0?60:60/(1+left(t)/3))+t.imp*10+Math.min(t.hrs,10));
+const when=t=>{const d=left(t);return d<0?`${-d}d overdue`:d===0?'due today':d===1?'due tomorrow':`due in ${d} days`};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+function item(t){const li=el('li',null,t.done?'done':''),s=score(t),d=el('div');
+d.append(el('strong',t.name),el('div',`${t.subj}, ${when(t)}, ${t.hrs}h`,'mute'));
+const ok=el('button',t.done?'Undo':'Done'),rm=el('button','Delete');
+ok.onclick=()=>{t.done=!t.done;save();draw()};rm.onclick=()=>{S.tasks=S.tasks.filter(x=>x!==t);save();draw()};
+li.append(el('span',s,'score '+(s>=70?'hi':s>=45?'mid':'lo')),d,ok,rm);return li}
+function draw(){const all=S.tasks,open=all.filter(t=>!t.done).sort((a,b)=>score(b)-score(a));
+$('list').replaceChildren(...[...open,...all.filter(t=>t.done)].filter(t=>(t.name+' '+t.subj).toLowerCase().includes($('find').value.trim().toLowerCase())).map(item));
+if(all.length&&!$('list').children.length)$('list').append(el('p','No tasks match your search.','mute'));
+if(!all.length)$('list').append(el('p','No tasks yet. Add your first one above.','mute'));
+$('sOpen').textContent=open.length;
+$('sWeek').textContent=open.filter(t=>left(t)<=7).reduce((a,t)=>a+t.hrs,0)+'h';
+$('sDone').textContent=(all.length?Math.round(100*(all.length-open.length)/all.length):0)+'%';
+$('sFocus').textContent=S.focus[day(0)]||0;
+const n=open[0];
+$('next').replaceChildren(el('h2',n?'Do this next: '+n.name:'All clear'),el('p',n?`${n.subj}, ${when(n)}. Priority ${score(n)}.`:'Add a task to get a recommendation.','mute'));
+$('ftask').textContent=n?'Working on: '+n.name:'Pick a task and start.';
+const ex=(S.exams||[]).slice().sort((a,b)=>a.due.localeCompare(b.due));
+$('elist').replaceChildren(...ex.map(x=>{const li=el('li'),d=el('div'),n=left(x),rm=el('button','Delete');
+d.append(el('strong',x.name),el('div',n<0?'Finished':n===0?'Today':n===1?'Tomorrow':n+' days to go','mute'));
+rm.onclick=()=>{S.exams=S.exams.filter(y=>y!==x);save();draw()};li.append(d,rm);return li}));
+if(!ex.length)$('elist').append(el('p','No exams yet. Add one to start the countdown.','mute'));
+const q=[['Do first',1,1],['Schedule',0,1],['Fit in quickly',1,0],['Do later',0,0]];
+$('matrix').replaceChildren(...q.map(([title,u,i])=>{const c=el('div',null,'card'),l=el('ul');
+const m=open.filter(t=>(left(t)<=3)==!!u&&(t.imp>=2)==!!i);l.append(...m.map(item));
+c.append(el('h3',title),el('p',`${u?'Urgent':'Not urgent'}, ${i?'important':'less important'}`,'mute'),m.length?l:el('p','Nothing here.','mute'));return c}))}
+$('f').onsubmit=e=>{e.preventDefault();S.tasks.push({id:Date.now(),name:$('name').value.trim(),subj:$('subj').value.trim(),due:$('due').value,hrs:+$('hrs').value,imp:+$('imp').value});save();e.target.reset();draw()};
+$('find').oninput=()=>draw();
+$('ef').onsubmit=e=>{e.preventDefault();(S.exams=S.exams||[]).push({name:$('ename').value.trim(),due:$('edate').value});save();e.target.reset();draw()};
+const paint=v=>{document.body.className=v;$('bg').value=v};
+try{paint(localStorage.getItem('ppa-bg')||'')}catch(e){}
+$('bg').onchange=()=>{paint($('bg').value);try{localStorage.setItem('ppa-bg',$('bg').value)}catch(e){}};
+$('tabs').onclick=e=>{const v=e.target.dataset.v;if(!v)return;for(const b of $('tabs').children){b.classList.toggle('on',b===e.target);$(b.dataset.v).hidden=b.dataset.v!==v}};
+let mins=25,rest=1500,end=0,timer;
+const show=()=>$('clock').textContent=String(Math.floor(rest/60)).padStart(2,'0')+':'+String(rest%60).padStart(2,'0');
+const stop=()=>{clearInterval(timer);timer=0;$('start').textContent='Start'};
+$('start').onclick=()=>{if(timer)return stop();if(!rest)rest=mins*60;end=Date.now()+rest*1000;$('start').textContent='Pause';
+timer=setInterval(()=>{rest=Math.max(0,Math.round((end-Date.now())/1000));show();if(!rest){stop();if(mins>5){S.focus[day(0)]=(S.focus[day(0)]||0)+mins;save();draw()}$('ftask').textContent='Session finished. Take a short break.'}},250)};
+$('reset').onclick=()=>{stop();rest=mins*60;show()};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mins=+b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));$('reset').onclick()});
+const tips={Overwhelmed:'Look only at the "Do this next" task. Write its smallest first step and do just that for 10 minutes.',Stuck:'Write down exactly what you do not understand, check one example, then ask a classmate or teacher that specific question.',Tired:'Take a real break away from the screen. If it is late, sleep and start with the top task tomorrow.',Ready:'Open the focus timer, silence your phone and start a 50 minute session.'};
+$('moods').onclick=e=>{if(tips[e.target.textContent])$('advice').textContent=tips[e.target.textContent]};
+let users={},reg=false;
+try{users=JSON.parse(localStorage.getItem(USERS))||{}}catch(e){}
+const hash=async t=>{try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let n=5381;for(const c of t)n=(n*33^c.charCodeAt(0))>>>0;return 'f'+n}};
+function mode(r){reg=r;$('tLog').classList.toggle('on',!r);$('tReg').classList.toggle('on',r);$('aTitle').textContent=$('aGo').textContent=r?'Create account':'Log in';$('nameRow').hidden=!r;$('uname').required=r;$('msg').textContent=''}
+function enter(u){KEY='ppa:'+u;S=fresh();try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+try{localStorage.setItem('ppa-session',u)}catch(e){}
+$('auth').hidden=true;$('app').hidden=false;$('out').hidden=false;$('out').textContent='Log out '+users[u].name;draw()}
+$('tLog').onclick=()=>mode(false);$('tReg').onclick=()=>mode(true);
+$('af').onsubmit=async e=>{e.preventDefault();const u=$('user').value.trim().toLowerCase(),pw=$('pass').value;if(!u)return;
+const h=await hash(u+':'+pw),has=Object.hasOwn(users,u);
+if(reg){if(has)return $('msg').textContent='That username is taken. Choose another or log in.';
+users[u]={name:$('uname').value.trim()||u,h};try{localStorage.setItem(USERS,JSON.stringify(users))}catch(x){}}
+else if(!has||users[u].h!==h)return $('msg').textContent='Wrong username or password. New here? Choose Register.';
+e.target.reset();enter(u)};
+$('out').onclick=()=>{stop();rest=mins*60;show();try{localStorage.removeItem('ppa-session')}catch(e){}KEY='';$('find').value='';$('auth').hidden=false;$('app').hidden=true;$('out').hidden=true;mode(false)};
+try{const u=localStorage.getItem('ppa-session');if(u&&Object.hasOwn(users,u))enter(u)}catch(e){}
+</script>
+
+</body>
+</html>
